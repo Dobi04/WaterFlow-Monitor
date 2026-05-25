@@ -19,13 +19,18 @@
             <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
 
-        <Button Grid.Row="0" Grid.Column="0" Margin="5" Click="ShowTable">
-                WATER GUAGE (TABLE)</Button>
+        <Button Grid.Row="0" Grid.Column="0" Margin="5"
+                Command="{Binding OnNav_Table}">
+            WATER GUAGE (TABLE)</Button>
 
-        <Button Grid.Row="0" Grid.Column="1" Margin="5" Click="ShowNetwork">
-                NETWORK (DRAG AND DROP)</Button>
+        <Button Grid.Row="0" Grid.Column="1" Margin="5"
+                Command="{Binding OnNav_Network}">
+            NETWORK (DRAG AND DROP)</Button>
 
-        <Button Grid.Row="0" Grid.Column="2" Margin="5" Click="ShowGraphic">
-                GRAPHIC (GRAPHIC)</Button>
+        <Button Grid.Row="0" Grid.Column="2" Margin="5"
+                Command="{Binding OnNav_Graph}">
+            GRAPHIC (GRAPHIC)</Button>
+        <ContentControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="5"
+                        Content="{Binding CurrentViewModel}"/>
     </Grid>
 </Window>

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NetworkService.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,21 +24,8 @@ namespace NetworkService
         public MainWindow()
         {
             InitializeComponent();
-        }
 
-        private void ShowTable(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void ShowNetwork(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void ShowGraphic(object sender, RoutedEventArgs e)
-        {
-
+            this.DataContext = new MainWindowViewModel();
         }
     }
 }

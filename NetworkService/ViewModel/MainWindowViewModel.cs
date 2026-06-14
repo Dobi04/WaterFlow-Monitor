@@ -1,44 +1,69 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
+using NetworkService.Model;
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
+using System.Windows;
 
 namespace NetworkService.ViewModel
 {
     public class MainWindowViewModel : ViewModelBase
     {
+        #region Fields
+
         private object _currentViewModel;
+
+        #endregion
+
+        #region Properties
+
         public object CurrentViewModel
         {
             get { return _currentViewModel; }
             set { _currentViewModel = value; RaisePropertyChanged(); }
         }
 
+        // Globalna kolekcija vodomera deljena između svih ekrana
+        public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
+
+        #endregion
+
+        #region Commands
+
         public RelayCommand OnNav_Table { get; set; }
         public RelayCommand OnNav_Network { get; set; }
         public RelayCommand OnNav_Graph { get; set; }
 
+        #endregion
 
-        private int count = 15; // Inicijalna vrednost broja objekata u sistemu
-                                // ######### ZAMENITI stvarnim brojem elemenata
-                                //           zavisno od broja entiteta u listi
+        #region Constructor
 
         public MainWindowViewModel()
         {
-            createListener(); //Povezivanje sa serverskom aplikacijom
+            // Inicijalizacija liste sa početna dva entiteta
+            AllWaterMeters = new ObservableCollection<WaterMeter>
+            {
+                new WaterMeter { Id = 1, Name = "Main Waterflow", Type = "Zapreminski", Flow = 720, Status = "OK"},
+                new WaterMeter { Id = 2, Name = "Main Watertank", Type = "Zapreminski", Flow = 800, Status = "CRITICAL"}
+            };
 
-            CurrentViewModel = new TableViewModel(); //Podrazumevani prikaz je tabela
+            createListener(); // Povezivanje sa serverskom aplikacijom
+
+            CurrentViewModel = new TableViewModel(); // Podrazumevani prikaz je tabela
 
             OnNav_Table = new RelayCommand(NavigationTableExicute);
             OnNav_Network = new RelayCommand(NavigateNetworkExicute);
             OnNav_Graph = new RelayCommand(NavigateGraphExicute);
         }
+
+        #endregion
+
+        #region Navigation Methods
 
         private void NavigationTableExicute()
         {
@@ -55,6 +80,9 @@ namespace NetworkService.ViewModel
             CurrentViewModel = new GraphViewModel();
         }
 
+        #endregion
+
+        #region TCP Server (Listener) Logic
 
         private void createListener()
         {
@@ -68,35 +96,67 @@ namespace NetworkService.ViewModel
                     var tcpClient = tcp.AcceptTcpClient();
                     ThreadPool.QueueUserWorkItem(param =>
                     {
-                        //Prijem poruke
                         NetworkStream stream = tcpClient.GetStream();
                         string incomming;
                         byte[] bytes = new byte[1024];
                         int i = stream.Read(bytes, 0, bytes.Length);
-                        //Primljena poruka je sacuvana u incomming stringu
+
                         incomming = System.Text.Encoding.ASCII.GetString(bytes, 0, i);
 
-                        //Ukoliko je primljena poruka pitanje koliko objekata ima u sistemu -> odgovor
+                        // 1. Odgovor na zahtev simulatora za ukupnim brojem objekata
                         if (incomming.Equals("Need object count"))
                         {
-                            //Response
-                            /* Umesto sto se ovde salje count.ToString(), potrebno je poslati 
-                             * duzinu liste koja sadrzi sve objekte pod monitoringom, odnosno
-                             * njihov ukupan broj (NE BROJATI OD NULE, VEC POSLATI UKUPAN BROJ)
-                             * */
-                            Byte[] data = System.Text.Encoding.ASCII.GetBytes(count.ToString());
+                            int currentCount = 0;
+
+                            // Bezbedno čitanje broja elemenata sa UI niti
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                currentCount = AllWaterMeters.Count;
+                            });
+
+                            byte[] data = System.Text.Encoding.ASCII.GetBytes(currentCount.ToString());
                             stream.Write(data, 0, data.Length);
                         }
+                        // 2. Obrada pristiglih vrednosti sa simulatora
                         else
                         {
-                            //U suprotnom, server je poslao promenu stanja nekog objekta u sistemu
-                            Console.WriteLine(incomming); //Na primer: "Entitet_1:272"
+                            Console.WriteLine(incomming); // Npr: "Entitet_1:272"
 
-                            //################ IMPLEMENTACIJA ####################
-                            // Obraditi poruku kako bi se dobile informacije o izmeni
-                            // Azuriranje potrebnih stvari u aplikaciji
+                            if (incomming.StartsWith("Entitet_"))
+                            {
+                                string[] parts = incomming.Split(':');
+                                if (parts.Length == 2)
+                                {
+                                    string indexStr = parts[0].Replace("Entitet_", "");
 
+                                    if (int.TryParse(indexStr, out int index) && double.TryParse(parts[1], out double receivedFlow))
+                                    {
+                                        // Bezbedno ažuriranje modela na UI niti
+                                        Application.Current.Dispatcher.Invoke(() =>
+                                        {
+                                            if (index >= 0 && index < AllWaterMeters.Count)
+                                            {
+                                                var meter = AllWaterMeters[index];
+                                                meter.Flow = Math.Round(receivedFlow, 2);
+
+                                                // [T5 Protok vode | Opseg 670 - 735 L]
+                                                if (meter.Flow >= 670 && meter.Flow <= 735)
+                                                {
+                                                    meter.Status = "OK";
+                                                }
+                                                else
+                                                {
+                                                    meter.Status = "CRITICAL";
+                                                }
+                                            }
+                                        });
+                                    }
+                                }
+                            }
                         }
+
+                        stream.Close();
+                        tcpClient.Close();
                     }, null);
                 }
             });
@@ -104,5 +164,7 @@ namespace NetworkService.ViewModel
             listeningThread.IsBackground = true;
             listeningThread.Start();
         }
+
+        #endregion
     }
 }

@@ -7,8 +7,13 @@
              mc:Ignorable="d" 
              d:DesignHeight="800" d:DesignWidth="900"
              Background="#1E1E1E">
+    <UserControl.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="Enter" Command="{Binding AddCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="Delete" Command="{Binding DeleteCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="Backspace" Command="{Binding RemoveFilterCommand}"/>
+    </UserControl.InputBindings>
 
-    <Grid Margin="10">
+            <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -46,7 +51,7 @@
                 </StackPanel>
 
                 <Button Grid.Column="3" Width="90" Height="25" Background="#141414" Foreground="White" BorderBrush="White" BorderThickness="1"
-                        Command="{Binding RemoveFilterCommand }">
+                        Command="{Binding RemoveFilterCommand }" HorizontalAlignment="Left">
                     X Remove
                 </Button>
             </Grid>
@@ -68,7 +73,6 @@
                             <Setter Property="Foreground" Value="White"/>
                             <Setter Property="FontSize" Value="14"/>
                             <Setter Property="FontWeight" Value="Bold"/>
-                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
                         </Style>
                     </DataGrid.ColumnHeaderStyle>
                     

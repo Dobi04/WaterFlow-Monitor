@@ -139,8 +139,5 @@
   <ItemGroup>
     <Folder Include="Resources\Images\" />
   </ItemGroup>
-  <ItemGroup>
-    <Resource Include="terminalImg.png" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -15,20 +15,21 @@ namespace NetworkService.ViewModel
 {
     public class TableViewModel : ViewModelBase
     {
-        //Collections
+        #region Collections
         public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
         public ICollectionView FiltratedWaterMeters { get; set; }
         public ObservableCollection<string> WaterMeterTypes { get; set; }
         public ObservableCollection<string> WaterMeterFilterTypes { get; set; }
-
+        
         //Selected row in table
         private WaterMeter _selectedWaterMeter;
         public WaterMeter SelectedWaterMeter 
         { 
             get => _selectedWaterMeter; set { _selectedWaterMeter = value;  RaisePropertyChanged(); } 
         }
+        #endregion
 
-        //Form
+        # region Form
         private int _newWaterMeterId;
         private string _newWaterMeterName;
         private string _newWaterMeterType;
@@ -45,8 +46,9 @@ namespace NetworkService.ViewModel
         { 
             get => _newWaterMeterType; set { _newWaterMeterType = value; RaisePropertyChanged(); }
         }
+        #endregion
 
-        //Messages
+        #region Error
         private string _idError;
         private string _nameError;
 
@@ -58,8 +60,9 @@ namespace NetworkService.ViewModel
         { 
             get => _nameError; set { _nameError = value; RaisePropertyChanged(); } 
         }
+        #endregion
 
-        //Filter
+        #region Filter
         private string _filterType = "All";
         private bool _filterL;              //Lower
         private bool _filterH;              //Higher
@@ -86,23 +89,31 @@ namespace NetworkService.ViewModel
         { 
             get => _filterValue; set { _filterValue = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
+        #endregion
 
-        //Button Commands
+        #region Commands
         public RelayCommand AddCommand { get; set; }
         public RelayCommand DeleteCommand { get; set; }
         public RelayCommand RemoveFilterCommand { get; set; }
+        #endregion
 
+        #region Constructor
         public TableViewModel()
         {
             WaterMeterTypes = new ObservableCollection<string> { "Zapreminski", "Turbinski", "Elektricni" };
             WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Zapreminski", "Turbinski", "Elektricni" };
             NewWaterMeterType = WaterMeterTypes.FirstOrDefault();
 
-            AllWaterMeters = new ObservableCollection<WaterMeter>
+            if (Application.Current.MainWindow != null && Application.Current.MainWindow.DataContext is MainWindowViewModel mainVM)
             {
-                new WaterMeter { Id = 1, Name = "Main Waterflow", Flow = 720, Status = "OK"},
-                new WaterMeter { Id = 2, Name = "Main Watertank", Flow = 800, Status = "CRITICAL"}
-            };
+                // Uzimamo direktnu referencu na listu koju server ažurira
+                AllWaterMeters = mainVM.AllWaterMeters;
+            }
+            else
+            {
+                // Fallback ako prozor još nije kreiran u potpunosti
+                AllWaterMeters = new ObservableCollection<WaterMeter>();
+            }
 
             FiltratedWaterMeters = CollectionViewSource.GetDefaultView(AllWaterMeters);
             FiltratedWaterMeters.Filter = FilterLogic;
@@ -111,8 +122,9 @@ namespace NetworkService.ViewModel
             DeleteCommand = new RelayCommand(DeleteWaterMeter);
             RemoveFilterCommand = new RelayCommand(RemoveFilter);
         }
+        #endregion
 
-        //"Functions"
+        #region "Functions"
         private void ExicuteFiltrering()
         {
             FiltratedWaterMeters.Refresh();
@@ -206,5 +218,6 @@ namespace NetworkService.ViewModel
             FilterE = false;
             FilterValue = string.Empty;
         }
+        #endregion
     }
 }

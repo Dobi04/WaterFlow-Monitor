@@ -112,8 +112,9 @@
                     <StackPanel Grid.Column="0" Margin="5,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Foreground="White" FontSize="14" VerticalAlignment="Center">Id:</TextBlock>
-                            <TextBox Width="150" Height="25" Foreground="White" VerticalContentAlignment="Center"
-                             Text="{Binding NewWaterMeterId, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox x:Name="TxtNewId" Width="150" Height="25" Foreground="White" VerticalContentAlignment="Center"
+                             Text="{Binding NewWaterMeterId, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="TxtNewId_KeyDown">
                                 <TextBox.Style>
                                     <Style TargetType="TextBox">
                                         <Setter Property="Background" Value="Gray"/>
@@ -141,8 +142,9 @@
                     <StackPanel Grid.Column="1" Margin="5,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Foreground="White" FontSize="14" VerticalAlignment="Center">Name:</TextBlock>
-                            <TextBox Width="200" Height="25" Foreground="White" VerticalContentAlignment="Center"
-                             Text="{Binding NewWaterMeterName, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox x:Name="TxtNewName" Width="200" Height="25" Foreground="White" VerticalContentAlignment="Center"
+                             Text="{Binding NewWaterMeterName, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="TxtNewName_KeyDown">
                                 <TextBox.Style>
                                     <Style TargetType="TextBox">
                                         <Setter Property="Background" Value="Gray"/>
@@ -169,8 +171,9 @@
 
                     <StackPanel Grid.Column="2" Margin="5,0" Orientation="Horizontal" VerticalAlignment="Top">
                         <TextBlock Foreground="White" FontSize="14" VerticalAlignment="Center">Type:</TextBlock>
-                        <TextBox Width="200" Height="25" Background="Gray" Foreground="White" BorderThickness="0" VerticalContentAlignment="Center"
-                         Text="{Binding NewWaterMeterType, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox x:Name="TxtNewType" Width="200" Height="25" Background="Gray" Foreground="White" BorderThickness="0" VerticalContentAlignment="Center"
+                         Text="{Binding NewWaterMeterType, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="TxtNewType_KeyDown"/>
                     </StackPanel>
                 </Grid>
 

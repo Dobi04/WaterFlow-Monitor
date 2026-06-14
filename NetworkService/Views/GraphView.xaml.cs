@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NetworkService.ViewModel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,13 @@ namespace NetworkService.Views
         public GraphView()
         {
             InitializeComponent();
+
+            this.DataContext = new GraphViewModel();
+        }
+
+        private void TreeViewControl_Loaded(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

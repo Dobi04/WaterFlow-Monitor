@@ -2,8 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace NetworkService.Model
 {
@@ -15,6 +13,8 @@ namespace NetworkService.Model
         private double _flow;
         private string _status;
 
+        public List<Measurement> Measurements { get; set; } = new List<Measurement>();
+
         public int Id
         {
             get => _id; set { _id = value; RaisePropertyChanged(); }
@@ -24,17 +24,34 @@ namespace NetworkService.Model
             get => _name; set { _name = value; RaisePropertyChanged(); }
         }
 
-        public string Type 
-        { 
-            get => _type; set { _type = value; RaisePropertyChanged(); } 
+        public string Type
+        {
+            get => _type; set { _type = value; RaisePropertyChanged(); }
         }
 
-        public double Flow 
-        { 
-            get => _flow; set { _flow = value; RaisePropertyChanged(); } 
+        public double Flow
+        {
+            get => _flow;
+            set
+            {
+                _flow = value;
+                RaisePropertyChanged();
+
+                Measurements.Add(new Measurement(value));
+
+                if (_flow < 670 || _flow > 735)
+                {
+                    Status = "Critical";
+                }
+                else
+                {
+                    Status = "Ok";
+                }
+            }
         }
-        public string Status 
-        { 
+
+        public string Status
+        {
             get => _status; set { _status = value; RaisePropertyChanged(); }
         }
     }

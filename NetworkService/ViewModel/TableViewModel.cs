@@ -106,12 +106,10 @@ namespace NetworkService.ViewModel
 
             if (Application.Current.MainWindow != null && Application.Current.MainWindow.DataContext is MainWindowViewModel mainVM)
             {
-                // Uzimamo direktnu referencu na listu koju server ažurira
                 AllWaterMeters = mainVM.AllWaterMeters;
             }
             else
             {
-                // Fallback ako prozor još nije kreiran u potpunosti
                 AllWaterMeters = new ObservableCollection<WaterMeter>();
             }
 
@@ -157,7 +155,7 @@ namespace NetworkService.ViewModel
             }
             else
             {
-                IdError = string.Empty; // Nema greške
+                IdError = string.Empty;
             }
         }
 
@@ -169,7 +167,7 @@ namespace NetworkService.ViewModel
             }
             else
             {
-                NameError = string.Empty; // Nema greške
+                NameError = string.Empty;
             }
         }
 
@@ -190,8 +188,6 @@ namespace NetworkService.ViewModel
 
             if (!TypeExists)
             {
-                // Pošto korisnik može da ukuca npr. "turbinski" malim slovima, 
-                // ovde dodajemo tačno onako kako je ukucao u filter listu
                 WaterMeterFilterTypes.Add(NewWaterMeterType);
             }
 

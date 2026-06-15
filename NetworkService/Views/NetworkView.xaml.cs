@@ -187,6 +187,7 @@ namespace NetworkService.Views
         private void NotifyConnectionsChanged()
         {
             if (VM?.Connections == null) return;
+
             foreach (var conn in VM.Connections)
             {
                 conn.RaisePropertyChanged(nameof(Connection.X1));

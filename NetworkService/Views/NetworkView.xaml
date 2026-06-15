@@ -8,6 +8,10 @@
              xmlns:vm="clr-namespace:NetworkService.ViewModel"
              mc:Ignorable="d" 
              d:DesignHeight="500" d:DesignWidth="900">
+    <UserControl.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="C" Command="{Binding ConnectModeCommand}"/>
+        <KeyBinding Modifiers="Ctrl" Key="D" Command="{Binding DeleteConnectionModeCommand}"/>
+    </UserControl.InputBindings>
 
     <Grid Margin="10">
         <Grid.ColumnDefinitions>

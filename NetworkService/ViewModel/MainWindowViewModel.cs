@@ -17,6 +17,7 @@ namespace NetworkService.ViewModel
         #region Fields
 
         private object _currentViewModel;
+        public ObservableCollection<CanvasItem> CanvasItems { get; set; } = new ObservableCollection<CanvasItem>();
 
         #endregion
 

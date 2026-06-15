@@ -11,11 +11,13 @@ namespace NetworkService.ViewModel
 {
     public class GraphViewModel : ViewModelBase
     {
+        #region Collections
         private List<WaterMeter> _allMeters = new List<WaterMeter>();
-
         public ObservableCollection<MeasurementPoint> LastFiveMeasurements { get; set; }
         public ObservableCollection<object> TreeViewItems { get; set; }
+        #endregion
 
+        #region Properties
         private string _selectedDeviceHeader;
         public string SelectedDeviceHeader
         {
@@ -29,7 +31,9 @@ namespace NetworkService.ViewModel
             get => _searchText;
             set { _searchText = value; RaisePropertyChanged(); RefreshTree(); }
         }
+        #endregion
 
+        #region Constructor
         public GraphViewModel()
         {
             LastFiveMeasurements = new ObservableCollection<MeasurementPoint>();
@@ -48,7 +52,9 @@ namespace NetworkService.ViewModel
 
             RefreshTree();
         }
+        #endregion
 
+        #region TreeView Logic
         private void RefreshTree()
         {
             TreeViewItems.Clear();
@@ -75,7 +81,9 @@ namespace NetworkService.ViewModel
                 TreeViewItems.Add(tvi);
             }
         }
+        #endregion
 
+        #region Graph Logic
         public void UpdateGraph(WaterMeter selectedMeter)
         {
             if (selectedMeter == null) return;
@@ -99,5 +107,6 @@ namespace NetworkService.ViewModel
                 });
             }
         }
+        #endregion
     }
 }

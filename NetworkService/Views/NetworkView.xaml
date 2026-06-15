@@ -4,9 +4,272 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:NetworkService.Views"
+             xmlns:model="clr-namespace:NetworkService.Model"
+             xmlns:vm="clr-namespace:NetworkService.ViewModel"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-        <TextBlock Foreground="White">Prikaz MREZE</TextBlock>
+             d:DesignHeight="500" d:DesignWidth="900">
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <GroupBox Grid.Column="0" Header="Vodomeri:" Foreground="White"
+                  BorderBrush="Gray" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBox Grid.Row="0" Height="25" Background="#333333" Foreground="White"
+                         BorderBrush="Gray" VerticalContentAlignment="Center" Margin="0,0,0,10"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TreeView Grid.Row="1" Background="Transparent" BorderThickness="0"
+                          ItemsSource="{Binding TreeViewItems}">
+                    <TreeView.Resources>
+                        <Style TargetType="TreeViewItem">
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Padding" Value="4,3"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TreeViewItem">
+                                        <StackPanel>
+                                            <Border x:Name="Bd" Background="Transparent"
+                                                    BorderThickness="0" Padding="{TemplateBinding Padding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ToggleButton x:Name="Expander"
+                                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                  Width="16" Background="Transparent" BorderThickness="0">
+                                                        <ToggleButton.Style>
+                                                            <Style TargetType="ToggleButton">
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="ToggleButton">
+                                                                            <TextBlock x:Name="Arrow" Text="▶"
+                                                                                       Foreground="#888888" FontSize="10"
+                                                                                       VerticalAlignment="Center"/>
+                                                                            <ControlTemplate.Triggers>
+                                                                                <Trigger Property="IsChecked" Value="True">
+                                                                                    <Setter TargetName="Arrow" Property="Text" Value="▼"/>
+                                                                                </Trigger>
+                                                                            </ControlTemplate.Triggers>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Style>
+                                                        </ToggleButton.Style>
+                                                    </ToggleButton>
+                                                    <ContentPresenter x:Name="PART_Header"
+                                                                      ContentSource="Header"
+                                                                      VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <ItemsPresenter x:Name="ItemsHost" Margin="16,0,0,0"
+                                                            Visibility="Collapsed"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsExpanded" Value="True">
+                                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#3E3E42"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#2D2D30"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+
+                        <HierarchicalDataTemplate DataType="{x:Type TreeViewItem}" ItemsSource="{Binding Items}">
+                            <TextBlock Text="{Binding Header}" Foreground="#AAAAAA"
+                                       FontWeight="Bold" FontSize="12"/>
+                        </HierarchicalDataTemplate>
+
+                        <DataTemplate DataType="{x:Type model:WaterMeter}">
+                            <TextBlock Foreground="White" FontSize="12"
+                                       MouseMove="TreeViewItem_MouseMove">
+                                <Run Text="{Binding Id}"/>
+                                <Run Text=" | "/>
+                                <Run Text="{Binding Name}"/>
+                            </TextBlock>
+                        </DataTemplate>
+                    </TreeView.Resources>
+                </TreeView>
+            </Grid>
+        </GroupBox>
+
+        <!-- Desna strana -->
+        <GroupBox Grid.Column="1" Header="Display Mreze" Foreground="White"
+                  BorderBrush="Gray" Margin="10,0,0,0" Padding="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
+                    <Button Width="130" Height="28" Margin="0,0,8,0"
+                            Command="{Binding ConnectModeCommand}"
+                            Content="🔗 Connect">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#3E3E42"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="BorderBrush" Value="Gray"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnectMode}" Value="True">
+                                        <Setter Property="Background" Value="#007ACC"/>
+                                        <Setter Property="BorderBrush" Value="#00AAFF"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button Width="160" Height="28" HorizontalAlignment="Right"
+                            Command="{Binding DeleteConnectionModeCommand}"
+                            Content="✂ Delete Connection">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#3E3E42"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="BorderBrush" Value="Gray"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDeleteMode}" Value="True">
+                                        <Setter Property="Background" Value="#CC3333"/>
+                                        <Setter Property="BorderBrush" Value="#FF4444"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+
+                <Canvas x:Name="DropCanvas" Grid.Row="1"
+                        AllowDrop="True"
+                        DragOver="Canvas_DragOver"
+                        Drop="Canvas_Drop"
+                        MouseMove="Canvas_MouseMove"
+                        MouseLeftButtonUp="Canvas_MouseLeftButtonUp">
+                    <Canvas.Background>
+                        <DrawingBrush TileMode="Tile" Viewport="0,0,30,30" ViewportUnits="Absolute">
+                            <DrawingBrush.Drawing>
+                                <GeometryDrawing>
+                                    <GeometryDrawing.Geometry>
+                                        <RectangleGeometry Rect="0,0,30,30"/>
+                                    </GeometryDrawing.Geometry>
+                                    <GeometryDrawing.Pen>
+                                        <Pen Brush="#555555" Thickness="0.5"/>
+                                    </GeometryDrawing.Pen>
+                                </GeometryDrawing>
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                    </Canvas.Background>
+
+                    <ItemsControl ItemsSource="{Binding Connections}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Line X1="{Binding X1}" Y1="{Binding Y1}"
+                                      X2="{Binding X2}" Y2="{Binding Y2}"
+                                      StrokeThickness="2"
+                                      Cursor="Hand"
+                                      MouseLeftButtonDown="Connection_MouseLeftButtonDown"
+                                      Tag="{Binding}">
+                                    <Line.Style>
+                                        <Style TargetType="Line">
+                                            <Setter Property="Stroke" Value="#00AAFF"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Stroke" Value="#FF4444"/>
+                                                    <Setter Property="StrokeThickness" Value="3"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Line.Style>
+                                </Line>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Line x:Name="TempLine"
+                          Stroke="#00AAFF" StrokeThickness="2"
+                          StrokeDashArray="4 2"
+                          Visibility="Collapsed"/>
+
+                    <ItemsControl ItemsSource="{Binding CanvasItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="150" Background="#F5F5F5"
+                                        BorderBrush="#CCCCCC" BorderThickness="1"
+                                        CornerRadius="4" Padding="8"
+                                        Cursor="SizeAll"
+                                        Tag="{Binding}"
+                                        MouseLeftButtonDown="Card_MouseLeftButtonDown"
+                                        MouseMove="Card_MouseMove"
+                                        MouseLeftButtonUp="Card_MouseLeftButtonUp">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="Bold" FontSize="12" Foreground="#222222"
+                                                   Text="{Binding WaterMeter.Name}" TextWrapping="Wrap"/>
+                                        <Separator Margin="0,4"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="ID: "/>
+                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Id}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="Tip: "/>
+                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Type}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="Protok: "/>
+                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Flow}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="Status: "/>
+                                            <TextBlock FontSize="11" Text="{Binding WaterMeter.Status}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="Green"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding WaterMeter.Status}" Value="CRITICAL">
+                                                                <Setter Property="Foreground" Value="Red"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </Canvas>
+            </Grid>
+        </GroupBox>
     </Grid>
 </UserControl>

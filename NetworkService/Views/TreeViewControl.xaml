@@ -6,7 +6,7 @@
              xmlns:model="clr-namespace:NetworkService.Model"
              xmlns:local="clr-namespace:NetworkService.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="250" Margin="5">
+             d:DesignHeight="450" d:DesignWidth="250">
 
     <GroupBox Header="Water Meters:" Foreground="White" BorderBrush="Gray" Padding="10">
         <Grid>
@@ -85,7 +85,7 @@
                                    FontWeight="Bold" FontSize="12"/>
                     </HierarchicalDataTemplate>
 
-                    <DataTemplate DataType="{x:Type model:WaterMeter}">
+                    <DataTemplate  DataType="{x:Type model:WaterMeter}">
                         <TextBlock Foreground="White" FontSize="12">
                             <Run Text="{Binding Id}"/>
                             <Run Text=" | "/>

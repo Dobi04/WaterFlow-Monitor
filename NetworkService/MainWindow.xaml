@@ -12,6 +12,7 @@
         <KeyBinding Key="F1" Command="{Binding OnNav_Table}" />
         <KeyBinding Key="F2" Command="{Binding OnNav_Network}" />
         <KeyBinding Key="F3" Command="{Binding OnNav_Graph}" />
+        <KeyBinding Key="Tab" Command="{Binding OnNav_Terminal}" />
     </Window.InputBindings>
     
     <Grid>
@@ -46,7 +47,7 @@
 
         <Button Grid.Row="0" Grid.Column="5" Margin="5"
         FontWeight="Bold"
-        Command="{Binding OnNav_Graph}">
+        Command="{Binding OnNav_Terminal}">
             >_</Button>
 
         <ContentControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Margin="5"

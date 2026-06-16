@@ -1,6 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.Views;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -38,6 +39,7 @@ namespace NetworkService.ViewModel
         public RelayCommand OnNav_Table { get; set; }
         public RelayCommand OnNav_Network { get; set; }
         public RelayCommand OnNav_Graph { get; set; }
+        public RelayCommand OnNav_Terminal { get; set; }
 
         #endregion
 
@@ -58,6 +60,7 @@ namespace NetworkService.ViewModel
             OnNav_Table = new RelayCommand(NavigationTableExicute);
             OnNav_Network = new RelayCommand(NavigateNetworkExicute);
             OnNav_Graph = new RelayCommand(NavigateGraphExicute);
+            OnNav_Terminal = new RelayCommand(NavigateTerminalExicute);
         }
 
         #endregion
@@ -79,6 +82,10 @@ namespace NetworkService.ViewModel
             CurrentViewModel = new GraphViewModel();
         }
 
+        private void NavigateTerminalExicute()
+        {
+            CurrentViewModel = new TerminalViewModel();
+        }
         #endregion
 
         #region TCP Server (Listener) Logic

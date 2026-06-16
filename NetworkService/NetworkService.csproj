@@ -70,13 +70,19 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Interface\IUndoableAction.cs" />
+    <Compile Include="Model\CanvasItem.cs" />
+    <Compile Include="Model\Connection.cs" />
     <Compile Include="Model\MeasurementPoint.cs" />
     <Compile Include="Model\Measurement.cs" />
+    <Compile Include="Model\TerminalLine.cs" />
     <Compile Include="Model\WaterMeter.cs" />
     <Compile Include="ViewModel\GraphViewModel.cs" />
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="ViewModel\NetworkViewModel.cs" />
     <Compile Include="ViewModel\TableViewModel.cs" />
+    <Compile Include="ViewModel\TerminalViewModel.cs" />
+    <Compile Include="ViewModel\UndoService.cs" />
     <Compile Include="Views\GraphView.xaml.cs">
       <DependentUpon>GraphView.xaml</DependentUpon>
     </Compile>
@@ -85,6 +91,9 @@
     </Compile>
     <Compile Include="Views\TableView.xaml.cs">
       <DependentUpon>TableView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\TerminalView.xaml.cs">
+      <DependentUpon>TerminalView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\TreeViewControl.xaml.cs">
       <DependentUpon>TreeViewControl.xaml</DependentUpon>
@@ -110,6 +119,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\TableView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\TerminalView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

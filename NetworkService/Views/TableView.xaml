@@ -57,7 +57,7 @@
             </Grid>
         </GroupBox>
 
-        <GroupBox Grid.Row="1" Header="Table of entities [T5 Protok vode | Opseg 670 - 735 L]" Foreground="White" BorderBrush="Gray" Margin="0,0,0,10" Padding="10">
+        <GroupBox Grid.Row="1" Header="Table of entities" Foreground="White" BorderBrush="Gray" Margin="0,0,0,10" Padding="10">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>

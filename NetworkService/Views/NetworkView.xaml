@@ -19,7 +19,7 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <GroupBox Grid.Column="0" Header="Vodomeri:" Foreground="White"
+        <GroupBox Grid.Column="0" Header="Water Meters:" Foreground="White"
                   BorderBrush="Gray" Padding="10">
             <Grid>
                 <Grid.RowDefinitions>
@@ -244,11 +244,11 @@
                                             <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Id}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="Tip: "/>
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="Type: "/>
                                             <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Type}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="Protok: "/>
+                                            <TextBlock FontSize="11" Foreground="#555555" Text="Flow: "/>
                                             <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Flow}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">

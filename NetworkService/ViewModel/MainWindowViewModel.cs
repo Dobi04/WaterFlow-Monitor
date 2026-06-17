@@ -40,6 +40,7 @@ namespace NetworkService.ViewModel
         public RelayCommand OnNav_Network { get; set; }
         public RelayCommand OnNav_Graph { get; set; }
         public RelayCommand OnNav_Terminal { get; set; }
+        public RelayCommand UndoCommand { get; set; }
 
         #endregion
 
@@ -49,8 +50,9 @@ namespace NetworkService.ViewModel
         {
             AllWaterMeters = new ObservableCollection<WaterMeter>
             {
-                new WaterMeter { Id = 1, Name = "Main Waterflow", Type = "Zapreminski", Flow = 720, Status = "OK"},
-                new WaterMeter { Id = 2, Name = "Main Watertank", Type = "Zapreminski", Flow = 800, Status = "CRITICAL"}
+                new WaterMeter { Id = 1, Name = "Main Waterflow", Type = "Turbine", Flow = 720, Status = "OK"},
+                new WaterMeter { Id = 2, Name = "Main Watertank", Type = "Volumetric", Flow = 800, Status = "CRITICAL"},
+                new WaterMeter { Id = 3, Name = "Main Watergate", Type = "Electrical", Flow = 600, Status = "CRITICAL"}
             };
 
             createListener();
@@ -61,6 +63,7 @@ namespace NetworkService.ViewModel
             OnNav_Network = new RelayCommand(NavigateNetworkExicute);
             OnNav_Graph = new RelayCommand(NavigateGraphExicute);
             OnNav_Terminal = new RelayCommand(NavigateTerminalExicute);
+            UndoCommand = new RelayCommand(() => UndoService.Instance.Undo());
         }
 
         #endregion

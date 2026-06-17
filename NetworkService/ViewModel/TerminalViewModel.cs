@@ -1,6 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.UndoableActions;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -112,16 +113,19 @@ namespace NetworkService.ViewModel
             string name = parts[2];
             string type = parts[3];
 
+            var meter = new WaterMeter
+            {
+                Id = id,
+                Name = name,
+                Type = type,
+                Flow = 0,
+                Status = "OK"
+            };
+
             Application.Current.Dispatcher.Invoke(() =>
             {
-                mainVM.AllWaterMeters.Add(new WaterMeter
-                {
-                    Id = id,
-                    Name = name,
-                    Type = type,
-                    Flow = 0,
-                    Status = "OK"
-                });
+                mainVM.AllWaterMeters.Add(meter);
+                UndoService.Instance.Register(new AddWatermeterAction(mainVM.AllWaterMeters, meter));
             });
 
             Print($"✓ Successfully added new Water meter: ID={id}, Ime={name}, Tip={type}");
@@ -154,6 +158,8 @@ namespace NetworkService.ViewModel
 
             Application.Current.Dispatcher.Invoke(() =>
             {
+                int index = mainVM.AllWaterMeters.IndexOf(meter);
+                UndoService.Instance.Register(new DeleteWaterMeterAction(mainVM.AllWaterMeters, meter, index));
                 mainVM.AllWaterMeters.Remove(meter);
             });
 

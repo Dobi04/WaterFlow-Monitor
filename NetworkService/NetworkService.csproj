@@ -77,6 +77,12 @@
     <Compile Include="Model\Measurement.cs" />
     <Compile Include="Model\TerminalLine.cs" />
     <Compile Include="Model\WaterMeter.cs" />
+    <Compile Include="UndoableActions\AddCanvasItemAction.cs" />
+    <Compile Include="UndoableActions\AddConnectionAction.cs" />
+    <Compile Include="UndoableActions\AddWatermeterAction.cs" />
+    <Compile Include="UndoableActions\DeleteConnectionActoion.cs" />
+    <Compile Include="UndoableActions\DeleteWaterMeterAction.cs" />
+    <Compile Include="UndoableActions\MoveCanvasItemAction.cs" />
     <Compile Include="ViewModel\GraphViewModel.cs" />
     <Compile Include="ViewModel\MainWindowViewModel.cs" />
     <Compile Include="ViewModel\NetworkViewModel.cs" />

@@ -13,6 +13,7 @@
         <KeyBinding Key="F2" Command="{Binding OnNav_Network}" />
         <KeyBinding Key="F3" Command="{Binding OnNav_Graph}" />
         <KeyBinding Key="Tab" Command="{Binding OnNav_Terminal}" />
+        <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
     </Window.InputBindings>
     
     <Grid>
@@ -42,7 +43,7 @@
             GRAPHIC</Button>
 
         <Button Grid.Row="0" Grid.Column="4" Margin="5"
-        Command="{Binding OnNav_Graph}">
+        Command="{Binding UndoCommand}">
             UNDO</Button>
 
         <Button Grid.Row="0" Grid.Column="5" Margin="5"

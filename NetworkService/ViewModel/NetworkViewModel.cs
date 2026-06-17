@@ -1,6 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.UndoableActions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -117,12 +118,16 @@ namespace NetworkService.ViewModel
         {
             if (CanvasItems.Any(c => c.WaterMeter.Id == meter.Id)) return;
 
-            CanvasItems.Add(new CanvasItem
+            var item = new CanvasItem
             {
                 WaterMeter = meter,
                 X = x,
                 Y = y
-            });
+            };
+
+            CanvasItems.Add(item);
+
+            UndoService.Instance.Register(new AddCanvasItemAction(CanvasItems, item));
         }
 
         public void RemoveCanvasItem(CanvasItem item)
@@ -144,12 +149,17 @@ namespace NetworkService.ViewModel
 
             if (exists) return false;
 
-            Connections.Add(new Connection { From = from, To = to });
+            var connection = new Connection { From = from, To = to };
+            Connections.Add(connection);
+
+            UndoService.Instance.Register(new AddConnectionAction(Connections, connection));
+
             return true;
         }
 
         public void RemoveConnection(Connection connection)
         {
+            UndoService.Instance.Register(new DeleteConnectionAction(Connections, connection));
             Connections.Remove(connection);
         }
     }

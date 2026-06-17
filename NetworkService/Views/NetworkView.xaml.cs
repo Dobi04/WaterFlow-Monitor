@@ -1,4 +1,5 @@
 ﻿using NetworkService.Model;
+using NetworkService.UndoableActions;
 using NetworkService.ViewModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,9 @@ namespace NetworkService.Views
         private bool _isDraggingCard = false;
         private CanvasItem _draggingItem = null;
         private Point _cardDragOffset;
+
+        private double _dragStartX;
+        private double _dragStartY;
 
         private CanvasItem _connectFrom = null;
 
@@ -76,6 +80,8 @@ namespace NetworkService.Views
             {
                 _isDraggingCard = true;
                 _draggingItem = item;
+                _dragStartX = item.X;
+                _dragStartY = item.Y;
                 _cardDragOffset = e.GetPosition(border);
                 border.CaptureMouse();
                 e.Handled = true;
@@ -124,8 +130,12 @@ namespace NetworkService.Views
                 border?.ReleaseMouseCapture();
                 e.Handled = true;
             }
-            else if (_isDraggingCard)
+            else if (_isDraggingCard && _draggingItem != null)
             {
+                if (_draggingItem.X != _dragStartX || _draggingItem.Y != _dragStartY)
+                {
+                    UndoService.Instance.Register(new MoveCanvasItemAction(_draggingItem, _dragStartX, _dragStartY));
+                }
                 _isDraggingCard = false;
                 _draggingItem = null;
                 border?.ReleaseMouseCapture();

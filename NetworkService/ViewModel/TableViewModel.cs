@@ -1,6 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.UndoableActions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -100,8 +101,9 @@ namespace NetworkService.ViewModel
         #region Constructor
         public TableViewModel()
         {
-            WaterMeterTypes = new ObservableCollection<string> { "Zapreminski", "Turbinski", "Elektricni" };
-            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Zapreminski", "Turbinski", "Elektricni" };
+            //Basic types
+            WaterMeterTypes = new ObservableCollection<string> { "Volumetric", "Turbine", "Electrical" };
+            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Volumetric", "Turbine", "Electrical" };
             NewWaterMeterType = WaterMeterTypes.FirstOrDefault();
 
             if (Application.Current.MainWindow != null && Application.Current.MainWindow.DataContext is MainWindowViewModel mainVM)
@@ -180,9 +182,19 @@ namespace NetworkService.ViewModel
             {
                 return;
             }
-            
-            AllWaterMeters.Add(new WaterMeter
-                {Id = NewWaterMeterId, Name = NewWaterMeterName, Type = NewWaterMeterType, Flow = 0, Status = "OK"});
+
+            var metre = new WaterMeter
+            {
+                Id = NewWaterMeterId, 
+                Name = NewWaterMeterName, 
+                Type = NewWaterMeterType, 
+                Flow = 0, 
+                Status = "OK"
+            };
+
+            AllWaterMeters.Add(metre);
+
+            UndoService.Instance.Register(new AddWatermeterAction(AllWaterMeters, metre));
 
             bool TypeExists = WaterMeterFilterTypes.Any(t => t.Equals(NewWaterMeterType, System.StringComparison.OrdinalIgnoreCase));
 
@@ -202,6 +214,10 @@ namespace NetworkService.ViewModel
         {
             if (SelectedWaterMeter != null)
             {
+                int index = AllWaterMeters.IndexOf(SelectedWaterMeter);
+
+                UndoService.Instance.Register(new DeleteWaterMeterAction(AllWaterMeters, SelectedWaterMeter,index));
+
                 AllWaterMeters.Remove(SelectedWaterMeter);
             }
         }

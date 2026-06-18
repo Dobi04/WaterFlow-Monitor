@@ -1,14 +1,12 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.Services;
 using NetworkService.UndoableActions;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
 
@@ -19,33 +17,36 @@ namespace NetworkService.ViewModel
         #region Collections
         public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
         public ICollectionView FiltratedWaterMeters { get; set; }
-        public ObservableCollection<string> WaterMeterTypes { get; set; }
+        public ObservableCollection<WaterMeterType> WaterMeterTypes { get; set; }
         public ObservableCollection<string> WaterMeterFilterTypes { get; set; }
-        
-        //Selected row in table
+
         private WaterMeter _selectedWaterMeter;
-        public WaterMeter SelectedWaterMeter 
-        { 
-            get => _selectedWaterMeter; set { _selectedWaterMeter = value;  RaisePropertyChanged(); } 
+        public WaterMeter SelectedWaterMeter
+        {
+            get => _selectedWaterMeter;
+            set { _selectedWaterMeter = value; RaisePropertyChanged(); }
         }
         #endregion
 
-        # region Form
+        #region Form
         private int _newWaterMeterId;
         private string _newWaterMeterName;
-        private string _newWaterMeterType;
+        private WaterMeterType _newWaterMeterType;
 
-        public int NewWaterMeterId 
-        { 
-            get => _newWaterMeterId; set { _newWaterMeterId = value; RaisePropertyChanged(); }
+        public int NewWaterMeterId
+        {
+            get => _newWaterMeterId;
+            set { _newWaterMeterId = value; RaisePropertyChanged(); }
         }
-        public string NewWaterMeterName 
-        { 
-            get => _newWaterMeterName; set { _newWaterMeterName = value; RaisePropertyChanged(); }
+        public string NewWaterMeterName
+        {
+            get => _newWaterMeterName;
+            set { _newWaterMeterName = value; RaisePropertyChanged(); }
         }
-        public string NewWaterMeterType 
-        { 
-            get => _newWaterMeterType; set { _newWaterMeterType = value; RaisePropertyChanged(); }
+        public WaterMeterType NewWaterMeterType
+        {
+            get => _newWaterMeterType;
+            set { _newWaterMeterType = value; RaisePropertyChanged(); }
         }
         #endregion
 
@@ -53,42 +54,49 @@ namespace NetworkService.ViewModel
         private string _idError;
         private string _nameError;
 
-        public string IdError 
-        { 
-            get => _idError; set { _idError = value; RaisePropertyChanged(); } 
+        public string IdError
+        {
+            get => _idError;
+            set { _idError = value; RaisePropertyChanged(); }
         }
-        public string NameError 
-        { 
-            get => _nameError; set { _nameError = value; RaisePropertyChanged(); } 
+        public string NameError
+        {
+            get => _nameError;
+            set { _nameError = value; RaisePropertyChanged(); }
         }
         #endregion
 
         #region Filter
         private string _filterType = "All";
-        private bool _filterL;              //Lower
-        private bool _filterH;              //Higher
-        private bool _filterE;              //Equals
+        private bool _filterL;
+        private bool _filterH;
+        private bool _filterE;
         private string _filterValue = string.Empty;
 
-        public string FilterType 
-        { 
-            get => _filterType; set { _filterType = value; ExicuteFiltrering(); RaisePropertyChanged(); }
+        public string FilterType
+        {
+            get => _filterType;
+            set { _filterType = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
-        public bool FilterL 
-        { 
-            get => _filterL; set { _filterL = value; ExicuteFiltrering(); RaisePropertyChanged(); }
+        public bool FilterL
+        {
+            get => _filterL;
+            set { _filterL = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
-        public bool FilterH 
-        { 
-            get => _filterH; set { _filterH = value; ExicuteFiltrering(); RaisePropertyChanged(); }
+        public bool FilterH
+        {
+            get => _filterH;
+            set { _filterH = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
-        public bool FilterE 
-        { 
-            get => _filterE; set { _filterE = value; ExicuteFiltrering(); RaisePropertyChanged(); }
+        public bool FilterE
+        {
+            get => _filterE;
+            set { _filterE = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
-        public string FilterValue 
-        { 
-            get => _filterValue; set { _filterValue = value; ExicuteFiltrering(); RaisePropertyChanged(); }
+        public string FilterValue
+        {
+            get => _filterValue;
+            set { _filterValue = value; ExicuteFiltrering(); RaisePropertyChanged(); }
         }
         #endregion
 
@@ -101,10 +109,9 @@ namespace NetworkService.ViewModel
         #region Constructor
         public TableViewModel()
         {
-            //Basic types
-            WaterMeterTypes = new ObservableCollection<string> { "Volumetric", "Turbine", "Electrical" };
-            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Volumetric", "Turbine", "Electrical" };
-            NewWaterMeterType = WaterMeterTypes.FirstOrDefault();
+            WaterMeterTypes = new ObservableCollection<WaterMeterType>(WaterMeterType.All);
+            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Volumetric", "Turbine", "Electromagnetic" };
+            NewWaterMeterType = WaterMeterTypes.First();
 
             if (Application.Current.MainWindow != null && Application.Current.MainWindow.DataContext is MainWindowViewModel mainVM)
             {
@@ -134,7 +141,7 @@ namespace NetworkService.ViewModel
         {
             if (!(item is WaterMeter watermeter)) return false;
 
-            if (FilterType != "All" && watermeter.Type != FilterType) return false;
+            if (FilterType != "All" && watermeter.Type?.Name != FilterType) return false;
 
             if (int.TryParse(FilterValue, out int EnteredIdValue))
             {
@@ -148,29 +155,19 @@ namespace NetworkService.ViewModel
         private void ValidateId()
         {
             if (AllWaterMeters.Any(v => v.Id == NewWaterMeterId))
-            {
                 IdError = "* ID mora biti jedinstven!";
-            }
             else if (NewWaterMeterId <= 0)
-            {
                 IdError = "* ID mora biti veći od 0!";
-            }
             else
-            {
                 IdError = string.Empty;
-            }
         }
 
         private void ValidateName()
         {
             if (string.IsNullOrWhiteSpace(NewWaterMeterName))
-            {
                 NameError = "* Naziv ne sme biti prazan!";
-            }
             else
-            {
                 NameError = string.Empty;
-            }
         }
 
         private void AddWaterMeter()
@@ -180,30 +177,30 @@ namespace NetworkService.ViewModel
 
             if (!string.IsNullOrEmpty(IdError) || !string.IsNullOrEmpty(NameError))
             {
+                NotificationService.Instance.Error($"Failed to add new Water meter");
                 return;
             }
 
             var metre = new WaterMeter
             {
-                Id = NewWaterMeterId, 
-                Name = NewWaterMeterName, 
-                Type = NewWaterMeterType, 
-                Flow = 0, 
+                Id = NewWaterMeterId,
+                Name = NewWaterMeterName,
+                Type = NewWaterMeterType,
+                Flow = 0,
                 Status = "OK"
             };
 
             AllWaterMeters.Add(metre);
-
             UndoService.Instance.Register(new AddWatermeterAction(AllWaterMeters, metre));
+            NotificationService.Instance.Success($"Added: ID={metre.Id} | {metre.Name} | {metre.Type}");
 
-            bool TypeExists = WaterMeterFilterTypes.Any(t => t.Equals(NewWaterMeterType, System.StringComparison.OrdinalIgnoreCase));
+            bool typeExists = WaterMeterFilterTypes.Any(t =>
+                t.Equals(NewWaterMeterType.Name, StringComparison.OrdinalIgnoreCase));
 
-            if (!TypeExists)
-            {
-                WaterMeterFilterTypes.Add(NewWaterMeterType);
-            }
+            if (!typeExists)
+                WaterMeterFilterTypes.Add(NewWaterMeterType.Name);
 
-            //Reset Form
+            // Reset forme
             NewWaterMeterId = 0;
             NewWaterMeterName = string.Empty;
             IdError = string.Empty;
@@ -212,14 +209,20 @@ namespace NetworkService.ViewModel
 
         private void DeleteWaterMeter()
         {
-            if (SelectedWaterMeter != null)
-            {
-                int index = AllWaterMeters.IndexOf(SelectedWaterMeter);
+            if (SelectedWaterMeter == null) return;
 
-                UndoService.Instance.Register(new DeleteWaterMeterAction(AllWaterMeters, SelectedWaterMeter,index));
+            var result = MessageBox.Show(
+                $"Are you sure you want to delete '{SelectedWaterMeter.Name}' (ID: {SelectedWaterMeter.Id})?",
+                "Confirm Delete",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
 
-                AllWaterMeters.Remove(SelectedWaterMeter);
-            }
+            if (result != MessageBoxResult.Yes) return;
+
+            int index = AllWaterMeters.IndexOf(SelectedWaterMeter);
+            UndoService.Instance.Register(new DeleteWaterMeterAction(AllWaterMeters, SelectedWaterMeter, index));
+            NotificationService.Instance.Error($"Deleted: ID={SelectedWaterMeter.Id} | {SelectedWaterMeter.Name} | {SelectedWaterMeter.Type}");
+            AllWaterMeters.Remove(SelectedWaterMeter);
         }
 
         private void RemoveFilter()

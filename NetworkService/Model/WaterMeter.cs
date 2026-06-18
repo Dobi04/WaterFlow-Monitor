@@ -9,7 +9,7 @@ namespace NetworkService.Model
     {
         private int _id;
         private string _name;
-        private string _type;
+        private WaterMeterType _type;
         private double _flow;
         private string _status;
 
@@ -24,7 +24,7 @@ namespace NetworkService.Model
             get => _name; set { _name = value; RaisePropertyChanged(); }
         }
 
-        public string Type
+        public WaterMeterType Type
         {
             get => _type; set { _type = value; RaisePropertyChanged(); }
         }

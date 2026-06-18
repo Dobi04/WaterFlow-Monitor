@@ -79,7 +79,16 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Id" Width="50" Binding="{Binding Id}"/>
                         <DataGridTextColumn Header="Name" Width="2*" Binding="{Binding Name}"/>
-                        <DataGridTextColumn Header="Type" Width="1.5*" Binding="{Binding Type}"/>
+                        <DataGridTemplateColumn Header="Type" Width="1.5*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding Type.ImagePath}" Width="30" Height="30" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding Type.Name}" VerticalAlignment="Center" Foreground="White"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Last Flow (L)" Width="1.5*" Binding="{Binding Flow}"/>
                         <DataGridTextColumn Header="Status" Width="1*" Binding="{Binding Status}"/>
                     </DataGrid.Columns>
@@ -171,14 +180,24 @@
 
                     <StackPanel Grid.Column="2" Margin="5,0" Orientation="Horizontal" VerticalAlignment="Top">
                         <TextBlock Foreground="White" FontSize="14" VerticalAlignment="Center">Type:</TextBlock>
-                        <TextBox x:Name="TxtNewType" Width="200" Height="25" Background="Gray" Foreground="White" BorderThickness="0" VerticalContentAlignment="Center"
-                         Text="{Binding NewWaterMeterType, UpdateSourceTrigger=PropertyChanged}"
-                         KeyDown="TxtNewType_KeyDown"/>
+                        <ComboBox x:Name="CmbNewType" Width="200" Height="25" Background="Gray" Foreground="Black" BorderThickness="0" VerticalContentAlignment="Center"
+                                  ItemsSource="{Binding WaterMeterTypes}"
+                                  SelectedItem="{Binding NewWaterMeterType, UpdateSourceTrigger=PropertyChanged}"
+                                  KeyDown="TxtNewType_KeyDown">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding ImagePath}" Width="20" Height="20" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                 </Grid>
 
                 <Button Grid.Row="1" Width="220" Height="30" Background="#141414" Foreground="White" BorderBrush="White" BorderThickness="1" HorizontalAlignment="Center"
-                Command="{Binding AddCommand}">
+                        Command="{Binding AddCommand}">
                     Add New Entity
                 </Button>
             </Grid>

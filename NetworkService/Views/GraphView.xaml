@@ -15,22 +15,48 @@
 
         <local:TreeViewControl Grid.Column="0"/>
 
-        <GroupBox Grid.Column="1" Header="Graph of Measurements" 
+        <GroupBox Grid.Column="1" Header="Graph of Measurements"
                   Foreground="White" BorderBrush="Gray" Margin="10,0,0,0" Padding="15">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Background="#3E3E42" HorizontalAlignment="Center" 
+                <!-- ComboBox za biranje entiteta -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Foreground="White" FontSize="13" 
+                               VerticalAlignment="Center" Margin="0,0,10,0">
+                        Select Entity:
+                    </TextBlock>
+                    <ComboBox Width="220" Height="28"
+                              Background="#3E3E42" Foreground="Black"
+                              BorderBrush="Gray"
+                              ItemsSource="{Binding AllWaterMeters}"
+                              SelectedItem="{Binding SelectedWaterMeter}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Id}" Margin="0,0,5,0"/>
+                                    <TextBlock Text=" | "/>
+                                    <TextBlock Text="{Binding Name}" Margin="5,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Header izabranog uredjaja -->
+                <Border Grid.Row="1" Background="#3E3E42" HorizontalAlignment="Center"
                         Padding="10,5" Margin="0,0,0,15">
                     <TextBlock Foreground="White" FontWeight="Bold" FontSize="13"
-                               Text="{Binding SelectedDeviceHeader, FallbackValue='Chose Whater Meter'}"/>
+                               Text="{Binding SelectedDeviceHeader, FallbackValue='Select a Water Meter'}"/>
                 </Border>
 
-                <Grid Grid.Row="1" Background="#555555" Margin="10,0">
+                <!-- Grafik -->
+                <Grid Grid.Row="2" Background="#555555" Margin="10,0">
                     <ItemsControl ItemsSource="{Binding LastFiveMeasurements}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -39,7 +65,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Ellipse Width="{Binding CircleDiameter}" 
+                                <Ellipse Width="{Binding CircleDiameter}"
                                          Height="{Binding CircleDiameter}"
                                          HorizontalAlignment="Center"
                                          VerticalAlignment="Center">
@@ -59,7 +85,8 @@
                     </ItemsControl>
                 </Grid>
 
-                <ItemsControl Grid.Row="2" ItemsSource="{Binding LastFiveMeasurements}" Margin="10,10,10,0">
+                <!-- Timestampovi -->
+                <ItemsControl Grid.Row="3" ItemsSource="{Binding LastFiveMeasurements}" Margin="10,10,10,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Rows="1"/>
@@ -67,7 +94,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Timestamp}" Foreground="White" 
+                            <TextBlock Text="{Binding Timestamp}" Foreground="White"
                                        HorizontalAlignment="Center" FontSize="12"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

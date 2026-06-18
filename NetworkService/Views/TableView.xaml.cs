@@ -54,8 +54,7 @@ namespace NetworkService.Views
             if (e.Key == Key.Enter)
             {
                 e.Handled = true;
-                TxtNewType.Focus();
-                TxtNewType.SelectAll();
+                CmbNewType.Focus();
             }
         }
 
@@ -66,10 +65,7 @@ namespace NetworkService.Views
                 e.Handled = true;
                 if (this.DataContext is TableViewModel viewModel)
                 {
-                    if (viewModel.AddCommand != null && viewModel.AddCommand.CanExecute(null))
-                    {
-                        viewModel.AddCommand.Execute(null);
-                    }
+                    viewModel.AddCommand.Execute(null);
                 }
             }
         }

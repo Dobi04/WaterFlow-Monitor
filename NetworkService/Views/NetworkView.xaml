@@ -108,7 +108,6 @@
             </Grid>
         </GroupBox>
 
-        <!-- Desna strana -->
         <GroupBox Grid.Column="1" Header="Display Mreze" Foreground="White"
                   BorderBrush="Gray" Margin="10,0,0,0" Padding="5">
             <Grid>
@@ -227,39 +226,60 @@
                         </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="150" Background="#F5F5F5"
-                                        BorderBrush="#CCCCCC" BorderThickness="1"
-                                        CornerRadius="4" Padding="8"
+                                <Border Width="150"
+                                        BorderThickness="1" CornerRadius="4" Padding="8"
                                         Cursor="SizeAll"
                                         Tag="{Binding}"
                                         MouseLeftButtonDown="Card_MouseLeftButtonDown"
                                         MouseMove="Card_MouseMove"
                                         MouseLeftButtonUp="Card_MouseLeftButtonUp">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="🗑 Remove from canvas"
+                                                      Click="RemoveCard_Click"
+                                                      Tag="{Binding}"/>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <!-- OK - Dark Gray -->
+                                            <Setter Property="Background" Value="#3E3E42"/>
+                                            <Setter Property="BorderBrush" Value="#555555"/>
+                                            <Style.Triggers>
+                                                <!-- CRITICAL - Gray + Red -->
+                                                <DataTrigger Binding="{Binding WaterMeter.Status}" Value="CRITICAL">
+                                                    <Setter Property="Background" Value="#5C3333"/>
+                                                    <Setter Property="BorderBrush" Value="#8B3333"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
                                     <StackPanel>
-                                        <TextBlock FontWeight="Bold" FontSize="12" Foreground="#222222"
+                                        <TextBlock FontWeight="Bold" FontSize="12" Foreground="#FFFFFF"
                                                    Text="{Binding WaterMeter.Name}" TextWrapping="Wrap"/>
-                                        <Separator Margin="0,4"/>
+                                        <Separator Margin="0,4" Background="#555555"/>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="ID: "/>
-                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Id}"/>
+                                            <TextBlock FontSize="11" Foreground="#AAAAAA" Text="ID: "/>
+                                            <TextBlock FontSize="11" Foreground="#FFFFFF" Text="{Binding WaterMeter.Id}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="Type: "/>
-                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Type}"/>
+                                            <TextBlock FontSize="11" Foreground="#AAAAAA" Text="Type: "/>
+                                            <TextBlock FontSize="11" Foreground="#FFFFFF" Text="{Binding WaterMeter.Type}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="Flow: "/>
-                                            <TextBlock FontSize="11" Foreground="#222222" Text="{Binding WaterMeter.Flow}"/>
+                                            <TextBlock FontSize="11" Foreground="#AAAAAA" Text="Flow: "/>
+                                            <TextBlock FontSize="11" Foreground="#FFFFFF" Text="{Binding WaterMeter.Flow}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                            <TextBlock FontSize="11" Foreground="#555555" Text="Status: "/>
+                                            <TextBlock FontSize="11" Foreground="#AAAAAA" Text="Status: "/>
                                             <TextBlock FontSize="11" Text="{Binding WaterMeter.Status}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="Green"/>
+                                                        <Setter Property="Foreground" Value="#00CC66"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding WaterMeter.Status}" Value="CRITICAL">
-                                                                <Setter Property="Foreground" Value="Red"/>
+                                                                <Setter Property="Foreground" Value="#FF6666"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>

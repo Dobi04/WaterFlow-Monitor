@@ -3,11 +3,11 @@ using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
 using NetworkService.Views;
 using System;
+using System.IO;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using System.Threading;
 using System.Windows;
 
@@ -19,7 +19,7 @@ namespace NetworkService.ViewModel
 
         private object _currentViewModel;
         public ObservableCollection<CanvasItem> CanvasItems { get; set; } = new ObservableCollection<CanvasItem>();
-
+        public ObservableCollection<Connection> Connections { get; set; } = new ObservableCollection<Connection>();
         #endregion
 
         #region Properties
@@ -48,12 +48,7 @@ namespace NetworkService.ViewModel
 
         public MainWindowViewModel()
         {
-            AllWaterMeters = new ObservableCollection<WaterMeter>
-            {
-                new WaterMeter { Id = 1, Name = "Main Waterflow", Type = "Turbine", Flow = 720, Status = "OK"},
-                new WaterMeter { Id = 2, Name = "Main Watertank", Type = "Volumetric", Flow = 800, Status = "CRITICAL"},
-                new WaterMeter { Id = 3, Name = "Main Watergate", Type = "Electrical", Flow = 600, Status = "CRITICAL"}
-            };
+            AllWaterMeters = new ObservableCollection<WaterMeter>();
 
             createListener();
 
@@ -89,6 +84,18 @@ namespace NetworkService.ViewModel
         {
             CurrentViewModel = new TerminalViewModel();
         }
+
+        #endregion
+
+        #region Log Method
+
+        private void LogMeasurement(int index, WaterMeter meter, double value)
+        {
+            string logPath = "measurements_log.txt";
+            string line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] | Entity index: {index} | ID: {meter.Id} | Name: {meter.Name} | Value: {value} L";
+            File.AppendAllText(logPath, line + Environment.NewLine);
+        }
+
         #endregion
 
         #region TCP Server (Listener) Logic
@@ -106,11 +113,9 @@ namespace NetworkService.ViewModel
                     ThreadPool.QueueUserWorkItem(param =>
                     {
                         NetworkStream stream = tcpClient.GetStream();
-                        string incomming;
                         byte[] bytes = new byte[1024];
                         int i = stream.Read(bytes, 0, bytes.Length);
-
-                        incomming = System.Text.Encoding.ASCII.GetString(bytes, 0, i);
+                        string incomming = System.Text.Encoding.ASCII.GetString(bytes, 0, i);
 
                         if (incomming.Equals("Need object count"))
                         {
@@ -124,7 +129,6 @@ namespace NetworkService.ViewModel
                             byte[] data = System.Text.Encoding.ASCII.GetBytes(currentCount.ToString());
                             stream.Write(data, 0, data.Length);
                         }
-
                         else
                         {
                             Console.WriteLine(incomming);
@@ -136,7 +140,8 @@ namespace NetworkService.ViewModel
                                 {
                                     string indexStr = parts[0].Replace("Entitet_", "");
 
-                                    if (int.TryParse(indexStr, out int index) && double.TryParse(parts[1], out double receivedFlow))
+                                    if (int.TryParse(indexStr, out int index) &&
+                                        double.TryParse(parts[1], NumberStyles.Any, CultureInfo.InvariantCulture, out double receivedFlow))
                                     {
                                         Application.Current.Dispatcher.Invoke(() =>
                                         {
@@ -146,13 +151,11 @@ namespace NetworkService.ViewModel
                                                 meter.Flow = Math.Round(receivedFlow, 2);
 
                                                 if (meter.Flow >= 670 && meter.Flow <= 735)
-                                                {
                                                     meter.Status = "OK";
-                                                }
                                                 else
-                                                {
                                                     meter.Status = "CRITICAL";
-                                                }
+
+                                                LogMeasurement(index, meter, meter.Flow);
                                             }
                                         });
                                     }

@@ -55,22 +55,25 @@ namespace NetworkService.ViewModel
         public NetworkViewModel()
         {
             TreeViewItems = new ObservableCollection<object>();
-            Connections = new ObservableCollection<Connection>();
 
             if (Application.Current.MainWindow?.DataContext is MainWindowViewModel mainVM)
             {
                 _allMeters = mainVM.AllWaterMeters.ToList();
                 CanvasItems = mainVM.CanvasItems;
+                Connections = mainVM.Connections;
 
                 mainVM.AllWaterMeters.CollectionChanged += (s, e) =>
                 {
                     _allMeters = mainVM.AllWaterMeters.ToList();
                     RefreshTree();
                 };
+
+                CanvasItems.CollectionChanged += (s, e) => RefreshTree();
             }
             else
             {
                 CanvasItems = new ObservableCollection<CanvasItem>();
+                Connections = new ObservableCollection<Connection>();
             }
 
             ConnectModeCommand = new RelayCommand(() =>
@@ -94,11 +97,14 @@ namespace NetworkService.ViewModel
         {
             TreeViewItems.Clear();
 
+            var canvasIds = CanvasItems.Select(c => c.WaterMeter.Id).ToHashSet();
+
             var filtered = _allMeters
+                .Where(m => !canvasIds.Contains(m.Id))  // samo oni koji NISU na canvasu
                 .Where(m => string.IsNullOrEmpty(SearchText) ||
                             m.Name.IndexOf(SearchText, StringComparison.OrdinalIgnoreCase) >= 0 ||
                             m.Id.ToString().Contains(SearchText))
-                .GroupBy(m => m.Type);
+                .GroupBy(m => m.Type?.Name ?? "Unknown");
 
             foreach (var group in filtered)
             {
@@ -126,7 +132,6 @@ namespace NetworkService.ViewModel
             };
 
             CanvasItems.Add(item);
-
             UndoService.Instance.Register(new AddCanvasItemAction(CanvasItems, item));
         }
 
@@ -151,7 +156,6 @@ namespace NetworkService.ViewModel
 
             var connection = new Connection { From = from, To = to };
             Connections.Add(connection);
-
             UndoService.Instance.Register(new AddConnectionAction(Connections, connection));
 
             return true;

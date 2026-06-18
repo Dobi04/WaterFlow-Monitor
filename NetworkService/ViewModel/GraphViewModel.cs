@@ -1,7 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
+using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -12,7 +12,7 @@ namespace NetworkService.ViewModel
     public class GraphViewModel : ViewModelBase
     {
         #region Collections
-        private List<WaterMeter> _allMeters = new List<WaterMeter>();
+        public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
         public ObservableCollection<MeasurementPoint> LastFiveMeasurements { get; set; }
         public ObservableCollection<object> TreeViewItems { get; set; }
         #endregion
@@ -23,6 +23,18 @@ namespace NetworkService.ViewModel
         {
             get => _selectedDeviceHeader;
             set { _selectedDeviceHeader = value; RaisePropertyChanged(); }
+        }
+
+        private WaterMeter _selectedWaterMeter;
+        public WaterMeter SelectedWaterMeter
+        {
+            get => _selectedWaterMeter;
+            set
+            {
+                _selectedWaterMeter = value;
+                RaisePropertyChanged();
+                UpdateGraph(_selectedWaterMeter);
+            }
         }
 
         private string _searchText = string.Empty;
@@ -41,16 +53,38 @@ namespace NetworkService.ViewModel
 
             if (Application.Current.MainWindow?.DataContext is MainWindowViewModel mainVM)
             {
-                _allMeters = mainVM.AllWaterMeters.ToList();
+                AllWaterMeters = mainVM.AllWaterMeters;
 
-                mainVM.AllWaterMeters.CollectionChanged += (s, e) =>
+                // Osvezavanje grafika kada stigne novo merenje
+                foreach (var meter in AllWaterMeters)
+                    SubscribeToMeter(meter);
+
+                AllWaterMeters.CollectionChanged += (s, e) =>
                 {
-                    _allMeters = mainVM.AllWaterMeters.ToList();
+                    if (e.NewItems != null)
+                        foreach (WaterMeter meter in e.NewItems)
+                            SubscribeToMeter(meter);
+
                     RefreshTree();
                 };
             }
+            else
+            {
+                AllWaterMeters = new ObservableCollection<WaterMeter>();
+            }
 
             RefreshTree();
+        }
+
+        private void SubscribeToMeter(WaterMeter meter)
+        {
+            meter.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(WaterMeter.Flow) && s == SelectedWaterMeter)
+                {
+                    UpdateGraph(SelectedWaterMeter);
+                }
+            };
         }
         #endregion
 
@@ -59,11 +93,11 @@ namespace NetworkService.ViewModel
         {
             TreeViewItems.Clear();
 
-            var filtered = _allMeters
+            var filtered = AllWaterMeters
                 .Where(m => string.IsNullOrEmpty(SearchText) ||
                             m.Name.IndexOf(SearchText, StringComparison.OrdinalIgnoreCase) >= 0 ||
                             m.Id.ToString().Contains(SearchText))
-                .GroupBy(m => m.Type);
+                .GroupBy(m => m.Type?.Name ?? "Unknown");
 
             foreach (var group in filtered)
             {
@@ -72,11 +106,8 @@ namespace NetworkService.ViewModel
                     Header = group.Key,
                     IsExpanded = true
                 };
-
                 foreach (var meter in group)
-                {
                     tvi.Items.Add(meter);
-                }
 
                 TreeViewItems.Add(tvi);
             }
@@ -84,26 +115,24 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region Graph Logic
-        public void UpdateGraph(WaterMeter selectedMeter)
+        public void UpdateGraph(WaterMeter meter)
         {
-            if (selectedMeter == null) return;
+            if (meter == null) return;
 
-            SelectedDeviceHeader = $"ID {selectedMeter.Id} | {selectedMeter.Name} | {selectedMeter.Type}";
+            SelectedDeviceHeader = $"ID {meter.Id} | {meter.Name} | {meter.Type?.Name}";
             LastFiveMeasurements.Clear();
 
-            var lastFiveRaw = selectedMeter.Measurements
-                                           .Skip(Math.Max(0, selectedMeter.Measurements.Count - 5))
-                                           .ToList();
+            var lastFive = meter.Measurements
+                               .Skip(Math.Max(0, meter.Measurements.Count - 5))
+                               .ToList();
 
-            foreach (var measurement in lastFiveRaw)
+            foreach (var m in lastFive)
             {
-                bool critical = measurement.Value < 670 || measurement.Value > 735;
-
                 LastFiveMeasurements.Add(new MeasurementPoint
                 {
-                    Timestamp = measurement.Time.ToString("HH:mm:ss"),
-                    Value = measurement.Value,
-                    IsCritical = critical
+                    Timestamp = m.Time.ToString("HH:mm:ss"),
+                    Value = m.Value,
+                    IsCritical = m.Value < 670 || m.Value > 735
                 });
             }
         }

@@ -1,6 +1,7 @@
 ﻿using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.Command;
 using NetworkService.Model;
+using NetworkService.Services;
 using NetworkService.UndoableActions;
 using System;
 using System.Collections.ObjectModel;
@@ -111,7 +112,14 @@ namespace NetworkService.ViewModel
             }
 
             string name = parts[2];
-            string type = parts[3];
+            var type = WaterMeterType.All.FirstOrDefault(w =>
+                w.Name.Equals(parts[3], StringComparison.OrdinalIgnoreCase));
+
+            if (type == null)
+            {
+                PrintError($"Unknown type '{parts[3]}'. Aveliable: Volumetric, Turbine, Electrical.");
+                return;
+            }
 
             var meter = new WaterMeter
             {
@@ -126,6 +134,7 @@ namespace NetworkService.ViewModel
             {
                 mainVM.AllWaterMeters.Add(meter);
                 UndoService.Instance.Register(new AddWatermeterAction(mainVM.AllWaterMeters, meter));
+                NotificationService.Instance.Success($"Added: ID={meter.Id} | {meter.Name} | {meter.Type}");
             });
 
             Print($"✓ Successfully added new Water meter: ID={id}, Ime={name}, Tip={type}");
@@ -160,6 +169,7 @@ namespace NetworkService.ViewModel
             {
                 int index = mainVM.AllWaterMeters.IndexOf(meter);
                 UndoService.Instance.Register(new DeleteWaterMeterAction(mainVM.AllWaterMeters, meter, index));
+                NotificationService.Instance.Error($"Deleted: ID={meter.Id} | {meter.Name} | {meter.Type}");
                 mainVM.AllWaterMeters.Remove(meter);
             });
 

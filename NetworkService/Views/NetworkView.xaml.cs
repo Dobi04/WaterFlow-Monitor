@@ -194,6 +194,14 @@ namespace NetworkService.Views
             }
         }
 
+        private void RemoveCard_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem && menuItem.Tag is CanvasItem item)
+            {
+                VM?.RemoveCanvasItem(item);
+            }
+        }
+
         private void NotifyConnectionsChanged()
         {
             if (VM?.Connections == null) return;

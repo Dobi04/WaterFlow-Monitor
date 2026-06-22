@@ -17,25 +17,27 @@ namespace NetworkService.ViewModel
     {
         #region Fields
 
-        private object _currentViewModel;
+        private object _currentViewModel;       //For navigation
         public ObservableCollection<CanvasItem> CanvasItems { get; set; } = new ObservableCollection<CanvasItem>();
         public ObservableCollection<Connection> Connections { get; set; } = new ObservableCollection<Connection>();
         #endregion
 
         #region Properties
-
+        //For navigation
         public object CurrentViewModel
         {
             get { return _currentViewModel; }
             set { _currentViewModel = value; RaisePropertyChanged(); }
         }
 
+        //Global collection of all Watermeters that Exists
         public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
 
         #endregion
 
         #region Commands
 
+        //This is for shortcut command and its exicution
         public RelayCommand OnNav_Table { get; set; }
         public RelayCommand OnNav_Network { get; set; }
         public RelayCommand OnNav_Graph { get; set; }
@@ -48,12 +50,16 @@ namespace NetworkService.ViewModel
 
         public MainWindowViewModel()
         {
+            //Currently no Watermeters added in app (if i wanted to save instances in Database i vould put it in here)
             AllWaterMeters = new ObservableCollection<WaterMeter>();
 
+            //This is for connection with Metring Simulator
             createListener();
 
+            //Defaolt page while Running the app
             CurrentViewModel = new TableViewModel();
 
+            //Navigation
             OnNav_Table = new RelayCommand(NavigationTableExicute);
             OnNav_Network = new RelayCommand(NavigateNetworkExicute);
             OnNav_Graph = new RelayCommand(NavigateGraphExicute);
@@ -89,6 +95,7 @@ namespace NetworkService.ViewModel
 
         #region Log Method
 
+        //Saving a Log into a file 
         private void LogMeasurement(int index, WaterMeter meter, double value)
         {
             string logPath = "measurements_log.txt";
@@ -99,7 +106,6 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region TCP Server (Listener) Logic
-
         private void createListener()
         {
             var tcp = new TcpListener(IPAddress.Any, 25675);

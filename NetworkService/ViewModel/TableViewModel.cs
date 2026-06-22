@@ -16,9 +16,9 @@ namespace NetworkService.ViewModel
     {
         #region Collections
         public ObservableCollection<WaterMeter> AllWaterMeters { get; set; }
-        public ICollectionView FiltratedWaterMeters { get; set; }
-        public ObservableCollection<WaterMeterType> WaterMeterTypes { get; set; }
-        public ObservableCollection<string> WaterMeterFilterTypes { get; set; }
+        public ICollectionView FiltratedWaterMeters { get; set; }           //ICollectionView Is better because it doesnt copy data just show what i need it to show
+        public ObservableCollection<WaterMeterType> WaterMeterTypes { get; set; }       //All Types i want to exist
+        public ObservableCollection<string> WaterMeterFilterTypes { get; set; }         //For UI selection
 
         private WaterMeter _selectedWaterMeter;
         public WaterMeter SelectedWaterMeter
@@ -28,7 +28,7 @@ namespace NetworkService.ViewModel
         }
         #endregion
 
-        #region Form
+        #region Form            //All of this is for Adding new WaterType
         private int _newWaterMeterId;
         private string _newWaterMeterName;
         private WaterMeterType _newWaterMeterType;
@@ -50,7 +50,7 @@ namespace NetworkService.ViewModel
         }
         #endregion
 
-        #region Error
+        #region Error               //For showing Errors in the Forn
         private string _idError;
         private string _nameError;
 
@@ -67,10 +67,10 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region Filter
-        private string _filterType = "All";
-        private bool _filterL;
-        private bool _filterH;
-        private bool _filterE;
+        private string _filterType = "All";             //Default: All
+        private bool _filterL;                          //Lower
+        private bool _filterH;                          //Higher
+        private bool _filterE;                          //Equal
         private string _filterValue = string.Empty;
 
         public string FilterType
@@ -100,7 +100,7 @@ namespace NetworkService.ViewModel
         }
         #endregion
 
-        #region Commands
+        #region Commands        //For Shortcuts and command exicution
         public RelayCommand AddCommand { get; set; }
         public RelayCommand DeleteCommand { get; set; }
         public RelayCommand RemoveFilterCommand { get; set; }
@@ -109,22 +109,23 @@ namespace NetworkService.ViewModel
         #region Constructor
         public TableViewModel()
         {
-            WaterMeterTypes = new ObservableCollection<WaterMeterType>(WaterMeterType.All);
-            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Volumetric", "Turbine", "Electromagnetic" };
-            NewWaterMeterType = WaterMeterTypes.First();
+            WaterMeterTypes = new ObservableCollection<WaterMeterType>(WaterMeterType.All);                 //Getting All Whatermeter Types (Volumetric, Electrical, Turbine)        
+            WaterMeterFilterTypes = new ObservableCollection<string> { "All", "Volumetric", "Turbine", "Electromagnetic" };     //Same as All tpes but have addition of All Types
+            NewWaterMeterType = WaterMeterTypes.First();            //First one to be selected in addition Form
 
             if (Application.Current.MainWindow != null && Application.Current.MainWindow.DataContext is MainWindowViewModel mainVM)
             {
-                AllWaterMeters = mainVM.AllWaterMeters;
+                AllWaterMeters = mainVM.AllWaterMeters;         //Take all Whatermeter that exists in globaly in MainWindow
             }
             else
             {
                 AllWaterMeters = new ObservableCollection<WaterMeter>();
             }
 
-            FiltratedWaterMeters = CollectionViewSource.GetDefaultView(AllWaterMeters);
+            FiltratedWaterMeters = CollectionViewSource.GetDefaultView(AllWaterMeters);         //Don't apply any filters yet
             FiltratedWaterMeters.Filter = FilterLogic;
 
+            //Functions
             AddCommand = new RelayCommand(AddWaterMeter);
             DeleteCommand = new RelayCommand(DeleteWaterMeter);
             RemoveFilterCommand = new RelayCommand(RemoveFilter);
@@ -137,7 +138,7 @@ namespace NetworkService.ViewModel
             FiltratedWaterMeters.Refresh();
         }
 
-        private bool FilterLogic(object item)
+        private bool FilterLogic(object item)       //Clasic Logic
         {
             if (!(item is WaterMeter watermeter)) return false;
 
@@ -152,12 +153,12 @@ namespace NetworkService.ViewModel
             return true;
         }
 
-        private void ValidateId()
+        private void ValidateId()           //Does Id exist in allWatermeters
         {
             if (AllWaterMeters.Any(v => v.Id == NewWaterMeterId))
-                IdError = "* ID mora biti jedinstven!";
+                IdError = "* ID must be Unicque!";
             else if (NewWaterMeterId <= 0)
-                IdError = "* ID mora biti veći od 0!";
+                IdError = "* ID must be bigger than 0!";
             else
                 IdError = string.Empty;
         }
@@ -165,7 +166,7 @@ namespace NetworkService.ViewModel
         private void ValidateName()
         {
             if (string.IsNullOrWhiteSpace(NewWaterMeterName))
-                NameError = "* Naziv ne sme biti prazan!";
+                NameError = "* Name must be Filled!";
             else
                 NameError = string.Empty;
         }
@@ -191,10 +192,10 @@ namespace NetworkService.ViewModel
             };
 
             AllWaterMeters.Add(metre);
-            UndoService.Instance.Register(new AddWatermeterAction(AllWaterMeters, metre));
-            NotificationService.Instance.Success($"Added: ID={metre.Id} | {metre.Name} | {metre.Type}");
+            UndoService.Instance.Register(new AddWatermeterAction(AllWaterMeters, metre));                      //Register action in undoo service so if undoo command activate this wil be rverced
+            NotificationService.Instance.Success($"Added: ID={metre.Id} | {metre.Name} | {metre.Type}");        //Show Notification
 
-            bool typeExists = WaterMeterFilterTypes.Any(t =>
+            bool typeExists = WaterMeterFilterTypes.Any(t =>                                                    //This is old cole when i alowed user to add new type
                 t.Equals(NewWaterMeterType.Name, StringComparison.OrdinalIgnoreCase));
 
             if (!typeExists)
@@ -209,9 +210,9 @@ namespace NetworkService.ViewModel
 
         private void DeleteWaterMeter()
         {
-            if (SelectedWaterMeter == null) return;
+            if (SelectedWaterMeter == null) return;         //Wont do anythink if you dont select a Watermeter in table
 
-            var result = MessageBox.Show(
+            var result = MessageBox.Show(                   //Conformation Only message box
                 $"Are you sure you want to delete '{SelectedWaterMeter.Name}' (ID: {SelectedWaterMeter.Id})?",
                 "Confirm Delete",
                 MessageBoxButton.YesNo,

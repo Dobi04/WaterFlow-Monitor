@@ -24,11 +24,13 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region Command History
+        //This is for shortcut UpArrow to autofill prevous command
         private readonly System.Collections.Generic.List<string> _history = new System.Collections.Generic.List<string>();
         private int _historyIndex = -1;
         #endregion
 
         #region Commands
+        //For sortcuts and Command exicutions
         public RelayCommand ExecuteCommand { get; set; }
         public RelayCommand HistoryUpCommand { get; set; }
         public RelayCommand HistoryDownCommand { get; set; }
@@ -89,6 +91,7 @@ namespace NetworkService.ViewModel
         #region Terminal Commands
         private void CmdAdd(string[] parts)
         {
+            //Errors in sintax or sematic
             if (parts.Length < 4)
             {
                 PrintError("Sintax: add <id> <name> <type>");
@@ -105,6 +108,7 @@ namespace NetworkService.ViewModel
             var mainVM = GetMainVM();
             if (mainVM == null) { PrintError("Error: can't access the data."); return; }
 
+            //Error if WaterMeter already exists
             if (mainVM.AllWaterMeters.Any(w => w.Id == id))
             {
                 PrintError($"Watermeter ID={id} already exists.");

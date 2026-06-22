@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:NetworkService"
         mc:Ignorable="d"
         Background="#1E1E1E"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="500" Width="800" Icon="/Resources/Images/WaterMeterWatcher.png"
+        MinHeight="500" MinWidth="800">
 
     <Window.InputBindings>
         <KeyBinding Key="F1" Command="{Binding OnNav_Table}" />
@@ -15,43 +16,44 @@
         <KeyBinding Key="Tab" Command="{Binding OnNav_Terminal}" />
         <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
     </Window.InputBindings>
-    
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"></RowDefinition>
             <RowDefinition Height="8*"></RowDefinition>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="2*"></ColumnDefinition>
-            <ColumnDefinition Width="2*"></ColumnDefinition>
-            <ColumnDefinition Width="2*"></ColumnDefinition>
-            <ColumnDefinition Width="*"></ColumnDefinition>
-            <ColumnDefinition Width="*"></ColumnDefinition>
-            <ColumnDefinition Width="*"></ColumnDefinition>
+            <ColumnDefinition Width="10*"></ColumnDefinition>
+            <ColumnDefinition Width="168*"/>
+            <ColumnDefinition Width="178*"></ColumnDefinition>
+            <ColumnDefinition Width="178*"></ColumnDefinition>
+            <ColumnDefinition Width="89*"></ColumnDefinition>
+            <ColumnDefinition Width="89*"></ColumnDefinition>
+            <ColumnDefinition Width="89*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
 
-        <Button Grid.Row="0" Grid.Column="0" Margin="5"
-                Command="{Binding OnNav_Table}">
+        <Button Grid.Row="0" Grid.Column="0" Margin="5,5,5,5"
+                Command="{Binding OnNav_Table}" Grid.ColumnSpan="2">
             TABLE</Button>
 
-        <Button Grid.Row="0" Grid.Column="1" Margin="5"
+        <Button Grid.Row="0" Grid.Column="2" Margin="5,5,5,5"
                 Command="{Binding OnNav_Network}">
             NETWORK</Button>
 
-        <Button Grid.Row="0" Grid.Column="2" Margin="5"
+        <Button Grid.Row="0" Grid.Column="3" Margin="5,5,5,5"
                 Command="{Binding OnNav_Graph}">
             GRAPHIC</Button>
 
-        <Button Grid.Row="0" Grid.Column="4" Margin="5"
+        <Button Grid.Row="0" Grid.Column="5" Margin="5,5,5,5"
         Command="{Binding UndoCommand}">
             UNDO</Button>
 
-        <Button Grid.Row="0" Grid.Column="5" Margin="5"
+        <Button Grid.Row="0" Grid.Column="6" Margin="5,5,5,5"
         FontWeight="Bold"
         Command="{Binding OnNav_Terminal}">
             >_</Button>
 
-        <ContentControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Margin="5"
+        <ContentControl Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="7" Margin="5,5,5,5"
                         Content="{Binding CurrentViewModel}"/>
     </Grid>
 </Window>

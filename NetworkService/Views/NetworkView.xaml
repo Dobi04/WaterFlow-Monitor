@@ -183,6 +183,7 @@
                                 <Canvas/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
+                        <!--DRAWING LINES-->
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Line X1="{Binding X1}" Y1="{Binding Y1}"
@@ -206,7 +207,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-
+                    
+                    <!--Teporary line that is visual reprezentation of our Connection-->
                     <Line x:Name="TempLine"
                           Stroke="#00AAFF" StrokeThickness="2"
                           StrokeDashArray="4 2"

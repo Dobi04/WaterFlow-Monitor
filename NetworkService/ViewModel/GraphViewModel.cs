@@ -18,7 +18,7 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region Properties
-        private string _selectedDeviceHeader;
+        private string _selectedDeviceHeader;           //For display a selected Watermeter
         public string SelectedDeviceHeader
         {
             get => _selectedDeviceHeader;
@@ -51,11 +51,11 @@ namespace NetworkService.ViewModel
             LastFiveMeasurements = new ObservableCollection<MeasurementPoint>();
             TreeViewItems = new ObservableCollection<object>();
 
-            if (Application.Current.MainWindow?.DataContext is MainWindowViewModel mainVM)
+            if (Application.Current.MainWindow?.DataContext is MainWindowViewModel mainVM)          //if Data exists
             {
                 AllWaterMeters = mainVM.AllWaterMeters;
 
-                // Osvezavanje grafika kada stigne novo merenje
+                // Update a Graph when a new Flow Value comes
                 foreach (var meter in AllWaterMeters)
                     SubscribeToMeter(meter);
 
@@ -94,11 +94,12 @@ namespace NetworkService.ViewModel
             TreeViewItems.Clear();
 
             var filtered = AllWaterMeters
-                .Where(m => string.IsNullOrEmpty(SearchText) ||
-                            m.Name.IndexOf(SearchText, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                .Where(m => string.IsNullOrEmpty(SearchText) ||         //Only WaterMeters tat you search
+                            m.Name.IndexOf(SearchText, StringComparison.OrdinalIgnoreCase) >= 0 ||      //This is something like Contains Only it ignors Upper/Lowwer case
                             m.Id.ToString().Contains(SearchText))
                 .GroupBy(m => m.Type?.Name ?? "Unknown");
 
+            //Creating a tree
             foreach (var group in filtered)
             {
                 var tvi = new TreeViewItem
@@ -122,12 +123,13 @@ namespace NetworkService.ViewModel
             SelectedDeviceHeader = $"ID {meter.Id} | {meter.Name} | {meter.Type?.Name}";
             LastFiveMeasurements.Clear();
 
-            var lastFive = meter.Measurements
+            var lastFive = meter.Measurements       //New last 5 Mesurments
                                .Skip(Math.Max(0, meter.Measurements.Count - 5))
                                .ToList();
 
             foreach (var m in lastFive)
             {
+                //Data for creating a graph
                 LastFiveMeasurements.Add(new MeasurementPoint
                 {
                     Timestamp = m.Time.ToString("HH:mm:ss"),

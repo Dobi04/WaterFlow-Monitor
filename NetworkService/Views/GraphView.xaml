@@ -57,6 +57,7 @@
 
                 <!-- Grafik -->
                 <Grid Grid.Row="2" Background="#555555" Margin="10,0">
+                    <!--Drawing Circles-->
                     <ItemsControl ItemsSource="{Binding LastFiveMeasurements}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

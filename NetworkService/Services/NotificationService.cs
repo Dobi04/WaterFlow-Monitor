@@ -18,16 +18,18 @@ namespace NetworkService.Services
 
         private Notifier _notifier;
 
+        //Singleton Toas Notifications Shablon
         private NotificationService()
         {
             _notifier = new Notifier(cfg =>
             {
+                //Where is a Nitification on the window
                 cfg.PositionProvider = new WindowPositionProvider(
                     parentWindow: Application.Current.MainWindow,
                     corner: Corner.BottomRight,
                     offsetX: 10,
                     offsetY: 10);
-
+                //How log would it be there and how many
                 cfg.LifetimeSupervisor = new TimeAndCountBasedLifetimeSupervisor(
                     notificationLifetime: System.TimeSpan.FromSeconds(3),
                     maximumNotificationCount: MaximumNotificationCount.FromCount(3));

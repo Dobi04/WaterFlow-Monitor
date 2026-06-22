@@ -9,6 +9,7 @@ namespace NetworkService.ViewModel
 {
     public class UndoService
     {
+        //Global instance that is viseble true all Application functionalitys
         private static UndoService _instance;
         public static UndoService Instance => _instance ?? (_instance = new UndoService());
 
@@ -22,6 +23,7 @@ namespace NetworkService.ViewModel
             _lastAction = action;
         }
 
+        //Exicuting Undo of the last action
         public void Undo()
         {
             if (_lastAction != null)

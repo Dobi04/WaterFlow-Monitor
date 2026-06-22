@@ -14,7 +14,7 @@ namespace NetworkService.UndoableActions
         private readonly ObservableCollection<Connection> _collection;
         private readonly Connection _connection;
 
-        public string Desctiption => "Dodavanje konekcije";
+        public string Desctiption => $"Adding connection from {_connection.From.CenterX} to {_connection.From.CenterY}";
 
         public AddConnectionAction(ObservableCollection<Connection> collection, Connection connection)
         {

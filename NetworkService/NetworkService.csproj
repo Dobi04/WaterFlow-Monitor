@@ -175,11 +175,16 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Resource Include="WaterMeterWatcher.png" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\Images\Electrical.png" />
     <Resource Include="Resources\Images\Turbine.png" />
     <Resource Include="Resources\Images\Volumetric.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\Images\WaterMeterWatcher.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

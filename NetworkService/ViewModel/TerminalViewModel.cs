@@ -24,13 +24,13 @@ namespace NetworkService.ViewModel
         #endregion
 
         #region Command History
-        //This is for shortcut UpArrow to autofill prevous command
+        //This is for shortcut UpArrow to autofill previous command
         private readonly System.Collections.Generic.List<string> _history = new System.Collections.Generic.List<string>();
         private int _historyIndex = -1;
         #endregion
 
         #region Commands
-        //For sortcuts and Command exicutions
+        //For shortcuts and Command executions
         public RelayCommand ExecuteCommand { get; set; }
         public RelayCommand HistoryUpCommand { get; set; }
         public RelayCommand HistoryDownCommand { get; set; }
@@ -44,10 +44,10 @@ namespace NetworkService.ViewModel
             HistoryDownCommand = new RelayCommand(HistoryDown);
 
 
-            Print("Terminal is reday. Avelible commands:");
-            Print("  add <id> <ime> <tip>  — Ading new Water meter");
-            Print("  delete <id>           — Delete Watermeter by ID");
-            Print("  show <id>             — Show Watermeter by ID");
+            Print("Terminal is ready. Available commands:");
+            Print("  add <id> <name> <type>  — Adding new Water meter");
+            Print("  delete <id>           — Delete Water meter by ID");
+            Print("  show <id>             — Show Water meter by ID");
             Print("─────────────────────────────────────────────");
         }
         #endregion
@@ -82,7 +82,7 @@ namespace NetworkService.ViewModel
                     CmdShow(parts);
                     break;
                 default:
-                    PrintError($"Unknown command: '{cmd}'. Avelible commands are: add, delete, show.");
+                    PrintError($"Unknown command: '{cmd}'. Available commands are: add, delete, show.");
                     break;
             }
         }
@@ -91,10 +91,10 @@ namespace NetworkService.ViewModel
         #region Terminal Commands
         private void CmdAdd(string[] parts)
         {
-            //Errors in sintax or sematic
+            //Errors in syntax or semantics
             if (parts.Length < 4)
             {
-                PrintError("Sintax: add <id> <name> <type>");
+                PrintError("Syntax: add <id> <name> <type>");
                 return;
             }
 
@@ -111,7 +111,7 @@ namespace NetworkService.ViewModel
             //Error if WaterMeter already exists
             if (mainVM.AllWaterMeters.Any(w => w.Id == id))
             {
-                PrintError($"Watermeter ID={id} already exists.");
+                PrintError($"Water meter ID={id} already exists.");
                 return;
             }
 
@@ -121,7 +121,7 @@ namespace NetworkService.ViewModel
 
             if (type == null)
             {
-                PrintError($"Unknown type '{parts[3]}'. Aveliable: Volumetric, Turbine, Electrical.");
+                PrintError($"Unknown type '{parts[3]}'. Available: Volumetric, Turbine, Electrical.");
                 return;
             }
 
@@ -141,14 +141,14 @@ namespace NetworkService.ViewModel
                 NotificationService.Instance.Success($"Added: ID={meter.Id} | {meter.Name} | {meter.Type}");
             });
 
-            Print($"✓ Successfully added new Water meter: ID={id}, Ime={name}, Tip={type}");
+            Print($"✓ Successfully added new Water meter: ID={id}, Name={name}, Type={type}");
         }
 
         private void CmdDelete(string[] parts)
         {
             if (parts.Length < 2)
             {
-                PrintError("Sintax: delete <id>");
+                PrintError("Syntax: delete <id>");
                 return;
             }
 
@@ -177,14 +177,14 @@ namespace NetworkService.ViewModel
                 mainVM.AllWaterMeters.Remove(meter);
             });
 
-            Print($"✓ Successfuly deleted Water meter: ID={id}, Name={meter.Name}");
+            Print($"✓ Successfully deleted Water meter: ID={id}, Name={meter.Name}");
         }
 
         private void CmdShow(string[] parts)
         {
             if (parts.Length < 2)
             {
-                PrintError("Sintax: show <id>");
+                PrintError("Syntax: show <id>");
                 return;
             }
 
@@ -205,7 +205,7 @@ namespace NetworkService.ViewModel
                 return;
             }
 
-            Print($"┌─ Watermeter ID={meter.Id}");
+            Print($"┌─ Water meter ID={meter.Id}");
             Print($"│  Name:      {meter.Name}");
             Print($"│  Type:      {meter.Type}");
             Print($"│  Last Flow: {meter.Flow} L");
